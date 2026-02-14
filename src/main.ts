@@ -17,6 +17,7 @@ type ConvertOptions = {
   width: number;
   height: number;
   videoBitrateK: number;
+  videoCodec: string;
   fpsMode: "fixed" | "variable";
   frameRate: number;
   audioFormat: string;
@@ -56,6 +57,7 @@ const elements = {
   width: document.querySelector<HTMLInputElement>("#width")!,
   height: document.querySelector<HTMLInputElement>("#height")!,
   videoBitrate: document.querySelector<HTMLInputElement>("#video-bitrate")!,
+  videoCodec: document.querySelector<HTMLSelectElement>("#video-codec")!,
   fpsMode: document.querySelector<HTMLSelectElement>("#fps-mode")!,
   frameRate: document.querySelector<HTMLInputElement>("#framerate")!,
   audioFormat: document.querySelector<HTMLSelectElement>("#audio-format")!,
@@ -180,6 +182,7 @@ function getCurrentOptions(): ConvertOptions {
     width: Number(elements.width.value),
     height: Number(elements.height.value),
     videoBitrateK: Number(elements.videoBitrate.value),
+    videoCodec: elements.videoCodec.value,
     fpsMode: elements.fpsMode.value as "fixed" | "variable",
     frameRate: Number(elements.frameRate.value),
     audioFormat: elements.audioFormat.value,
@@ -193,6 +196,7 @@ function setOptions(options: ConvertOptions): void {
   elements.width.value = String(options.width);
   elements.height.value = String(options.height);
   elements.videoBitrate.value = String(options.videoBitrateK);
+  elements.videoCodec.value = options.videoCodec;
   elements.fpsMode.value = options.fpsMode;
   elements.frameRate.value = String(options.frameRate);
   elements.audioFormat.value = options.audioFormat;
@@ -201,25 +205,34 @@ function setOptions(options: ConvertOptions): void {
 }
 
 function applyPreset(preset: string): void {
-  if (!appState.defaults) {
-    return;
-  }
-
   const next: ConvertOptions = { ...getCurrentOptions() };
   if (preset === "edit") {
+    if (appState.defaults) {
+      next.width = appState.defaults.width;
+      next.height = appState.defaults.height;
+    }
+    next.videoCodec = "libx264";
     next.fpsMode = "fixed";
     next.audioFormat = "aac";
+    elements.resolutionTemplate.value = "custom";
   }
   if (preset === "sns") {
     next.width = 854;
     next.height = 480;
+    next.videoCodec = "libx264";
     next.crf = 28;
     next.fpsMode = "fixed";
     next.frameRate = 30;
-    next.audioFormat = "aac";
+    next.audioFormat = "opus";
+    next.audioBitrateK = 96;
+    elements.resolutionTemplate.value = "480-landscape";
   }
   if (preset === "custom") {
+    if (!appState.defaults) {
+      return;
+    }
     Object.assign(next, appState.defaults);
+    elements.resolutionTemplate.value = "custom";
   }
   setOptions(next);
 }
@@ -231,6 +244,7 @@ async function probeAndFillDefaults(filePath: string): Promise<void> {
     width: probe.width,
     height: probe.height,
     videoBitrateK: probe.videoBitrateK || 3000,
+    videoCodec: "libx264",
     fpsMode: "variable",
     frameRate: probe.frameRate || 30,
     audioFormat: probe.audioFormat || "aac",
@@ -424,6 +438,7 @@ document.querySelectorAll<HTMLButtonElement>(".reset").forEach((button) => {
     } else if (key === "quality") {
       options.videoBitrateK = appState.defaults.videoBitrateK;
       options.crf = appState.defaults.crf;
+      options.videoCodec = appState.defaults.videoCodec;
     } else if (key === "audio") {
       options.audioFormat = appState.defaults.audioFormat;
       options.audioBitrateK = appState.defaults.audioBitrateK;

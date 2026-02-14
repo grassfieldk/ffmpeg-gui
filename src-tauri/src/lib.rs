@@ -55,6 +55,7 @@ struct ConvertOptions {
     width: u32,
     height: u32,
     video_bitrate_k: u32,
+    video_codec: String,
     fps_mode: String,
     frame_rate: f32,
     audio_format: String,
@@ -108,6 +109,8 @@ fn build_ffmpeg_args(input_path: &Path, output_path: &Path, options: &ConvertOpt
         input_path.display().to_string(),
         "-vf".to_string(),
         format!("scale={}:{}", options.width, options.height),
+        "-c:v".to_string(),
+        options.video_codec.clone(),
         "-b:v".to_string(),
         format!("{}k", options.video_bitrate_k),
         "-crf".to_string(),
@@ -571,18 +574,38 @@ async fn run_convert(
     }
     let execution_result: Result<ConvertResult, String> = (|| {
         if let Some(stderr) = child.stderr.take() {
-            let reader = BufReader::new(stderr);
-            for line in reader.lines() {
-                match line {
-                    Ok(text) if !text.trim().is_empty() => {
-                        app.emit("convert-log", serde_json::json!({ "message": text }))
-                            .map_err(|error| format!("ERR_LOG: ログ送信失敗: {error}"))?;
-                    }
-                    Ok(_) => {}
-                    Err(error) => {
-                        return Err(format!("ERR_LOG: ログ読み取り失敗: {error}"));
+            let mut reader = BufReader::new(stderr);
+            let mut chunk = [0_u8; 1024];
+            let mut current_line = String::new();
+
+            loop {
+                let bytes_read = reader
+                    .read(&mut chunk)
+                    .map_err(|error| format!("ERR_LOG: ログ読み取り失敗: {error}"))?;
+
+                if bytes_read == 0 {
+                    break;
+                }
+
+                let text = String::from_utf8_lossy(&chunk[..bytes_read]);
+                for ch in text.chars() {
+                    if ch == '\r' || ch == '\n' {
+                        let message = current_line.trim();
+                        if !message.is_empty() {
+                            app.emit("convert-log", serde_json::json!({ "message": message }))
+                                .map_err(|error| format!("ERR_LOG: ログ送信失敗: {error}"))?;
+                        }
+                        current_line.clear();
+                    } else {
+                        current_line.push(ch);
                     }
                 }
+            }
+
+            let remaining = current_line.trim();
+            if !remaining.is_empty() {
+                app.emit("convert-log", serde_json::json!({ "message": remaining }))
+                    .map_err(|error| format!("ERR_LOG: ログ送信失敗: {error}"))?;
             }
         }
 

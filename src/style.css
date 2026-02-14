@@ -127,6 +127,13 @@ h1 {
   align-items: center;
 }
 
+.group-controls.three-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: center;
+}
+
 .group-controls input,
 .group-controls select {
   width: 100%;

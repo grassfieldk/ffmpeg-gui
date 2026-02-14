@@ -69,7 +69,7 @@
 
           <div class="row group-row">
             <label for="video-bitrate">画質</label>
-            <div class="group-controls two-cols">
+            <div class="group-controls three-cols">
               <div class="inline-input">
                 <input id="video-bitrate" type="number" min="1" />
                 <span class="unit">kbps</span>
@@ -78,6 +78,11 @@
                 <span class="unit">CRF</span>
                 <input id="crf" type="number" min="0" max="51" />
               </div>
+              <select id="video-codec">
+                <option value="libx264">H.264</option>
+                <option value="libx265">H.265</option>
+                <option value="libvpx-vp9">VP9</option>
+              </select>
             </div>
             <button class="reset icon-reset" data-key="quality" title="リセット" aria-label="画質をリセット">↺</button>
           </div>
