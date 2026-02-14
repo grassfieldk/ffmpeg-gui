@@ -207,15 +207,12 @@ button:disabled {
   background: #f6f9ff;
   border: 1px solid #d7e1ef;
   border-radius: 8px;
-  padding: 10px;
-  min-height: 150px;
   margin-bottom: 10px;
   flex: 1 1 auto;
 }
 
 #thumbnail-image {
   width: 100%;
-  max-height: 160px;
   object-fit: contain;
   border-radius: 6px;
   display: none;
@@ -277,9 +274,10 @@ progress {
   margin: 0;
   background: #0e1117;
   color: #d7dee9;
-  min-height: 150px;
+  height: 11em;
   padding: 8px;
   border-radius: 8px;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   white-space: pre-wrap;
 }
