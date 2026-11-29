@@ -33,6 +33,15 @@ npm install
 npm run tauri dev
 ```
 
+## Windowsリリース配布（GitHub Releases）
+
+- `v*` 形式のタグ（例: `v0.1.0`）を push すると GitHub Actions が Windows ビルドを実行し、Release に成果物を添付します。
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
 ## FFmpeg取得ポリシー
 
 - URL: `https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip`
